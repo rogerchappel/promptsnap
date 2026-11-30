@@ -10,6 +10,15 @@ assert.match(ci, /package-lock\.json is required for deterministic CI installs\.
 assert.match(ci, /npm ci/, "CI must use the lockfile-driven installer");
 assert.doesNotMatch(ci, /npm install/, "CI must not fall back to non-deterministic dependency resolution");
 
+const workflowPermissions = workflow.match(/^permissions:\n((?:  .*\n)+)/m)?.[1] ?? "";
+assert.match(workflowPermissions, /^  contents: read$/m, "release job must have read-only contents by default");
+assert.doesNotMatch(workflowPermissions, /write/, "release job must not receive write permissions");
+
+const publishStep = workflow.match(/      - name: Publish package to npm\n((?:        .*\n)+)/)?.[1] ?? "";
+const releaseStep = workflow.match(/      - name: Create GitHub release\n((?:        .*\n)+)/)?.[1] ?? "";
+assert.match(publishStep, /permissions:\n          contents: read\n          id-token: write/, "npm publish alone needs OIDC provenance permission");
+assert.match(releaseStep, /permissions:\n          contents: write/, "GitHub release creation alone needs contents write");
+
 const tagCheck = workflow.indexOf('test "$GITHUB_REF_NAME" = "v$package_version"');
 const releaseCheck = workflow.indexOf("npm run release:check");
 const publish = workflow.indexOf("npm publish --provenance --access public");
