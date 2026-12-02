@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+const packageJson = JSON.parse(readFileSync(process.env.PROMPTSNAP_PACKAGE_JSON ?? new URL("../package.json", import.meta.url), "utf8"));
+const workflow = readFileSync(process.env.PROMPTSNAP_CI_WORKFLOW ?? new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
 const minimum = Number(packageJson.engines?.node?.match(/>=\s*(\d+)/)?.[1]);
 assert.ok(Number.isInteger(minimum), "package.json must declare a numeric Node.js minimum");
 
