@@ -8,8 +8,20 @@ Prompt changes can quietly alter behavior contracts. `promptsnap` gives local-fi
 
 ## Install
 
-The npm package is not published yet. It is not currently available from the
-npm registry, so clone the repository and build the CLI from source:
+Check whether the package is currently available from the npm registry before
+choosing an installation method:
+
+```sh
+node scripts/check-registry-availability.mjs
+```
+
+The check exits successfully when npm reports a published version, exits with
+status 1 when npm returns `E404` (not available), and exits with status 2 when
+availability cannot be determined (for example, a network or registry error).
+It does not publish or install anything.
+
+If the check reports that the package is not available, clone the repository
+and build the CLI from source:
 
 ```sh
 git clone https://github.com/rogerchappel/promptsnap.git
@@ -23,7 +35,7 @@ The final command runs the built CLI directly and prints its usage. You can use
 `node dist/cli.js` in place of `promptsnap` in the examples below while working
 from a source checkout.
 
-After the package is published to npm, install it in another project with:
+If the check reports an available version, install it in another project with:
 
 ```sh
 npm install --save-dev promptsnap
