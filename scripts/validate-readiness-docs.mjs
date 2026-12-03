@@ -9,19 +9,21 @@ const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 const security = readFileSync(new URL("../SECURITY.md", import.meta.url), "utf8");
 const prd = readFileSync(new URL("../docs/PRD.md", import.meta.url), "utf8");
 
-const unpublished = readme.indexOf("The npm package is not published yet.");
-const sourceInstall = readme.indexOf("npm ci", unpublished);
+const registryCheck = readme.indexOf("node scripts/check-registry-availability.mjs");
+const unavailableSource = readme.indexOf("If the check reports that the package is not available");
+const sourceInstall = readme.indexOf("npm ci", unavailableSource);
 const sourceBuild = readme.indexOf("npm run build", sourceInstall);
 const cliCheck = readme.indexOf("node dist/cli.js --help", sourceBuild);
 const registryInstall = readme.indexOf("npm install --save-dev promptsnap");
-const afterPublication = readme.indexOf("After the package is published to npm");
+const availableRegistry = readme.indexOf("If the check reports an available version");
 
-assert(unpublished >= 0, "README must state the package's pre-release status");
-assert(sourceInstall > unpublished, "README must lead pre-release users through a clean install");
+assert(registryCheck >= 0, "README must document the reproducible registry availability check");
+assert(unavailableSource > registryCheck, "README must direct unavailable packages to source installation");
+assert(sourceInstall > unavailableSource, "README must lead source users through a clean install");
 assert(sourceBuild > sourceInstall, "README must build after installing source dependencies");
 assert(cliCheck > sourceBuild, "README must verify the built CLI");
-assert(afterPublication > cliCheck, "README must reserve registry guidance for post-publication use");
-assert(registryInstall > afterPublication, "README registry install must appear only after its publication qualifier");
+assert(availableRegistry > cliCheck, "README must reserve registry install guidance for available packages");
+assert(registryInstall > availableRegistry, "README registry install must appear after its availability qualifier");
 
 const quickstart = readme.match(/## Quickstart\s+([\s\S]*?)\n## /);
 assert(quickstart, "README must contain a Quickstart section");
